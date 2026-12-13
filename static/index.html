@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Snake Quest 2.5D — Rescue Your Sister</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-card level-card">
+          <span class="label">LEVEL</span>
+          <span id="hud-level" class="value">1 / 6</span>
+        </div>
+        <div class="hud-card health-card">
+          <div class="health-header">
+            <span class="label">HEALTH</span>
+            <span id="hud-hp-text" class="value-sm">100%</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hud-card cooldown-card">
+          <div class="health-header">
+            <span class="label">TAIL LASH [SPACE]</span>
+            <span id="hud-cd-text" class="value-sm ready">READY</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-cd-bar" class="bar-fill cd-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-objective" class="objective-pill">Reach the Portal — Avoid 1 Hunter</div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-touch-toggle" class="icon-btn" title="Toggle Touch Controls">🕹️ Touch</button>
+        <button id="btn-steer-mode" class="icon-btn hidden" title="Switch Stick / Buttons">🎛️ Stick</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound & Music">🔊 Audio On</button>
+        <button id="btn-help" class="icon-btn" title="Controls">❓ Controls</button>
+      </div>
+    </div>
+
+    <!-- Trap / Mash Spacebar Banner -->
+    <div id="trap-banner" class="hidden">
+      <div id="trap-title" class="trap-title">GRABBED BY HUNTER!</div>
+      <div id="trap-subtitle" class="trap-subtitle">Press SPACE rapidly to break free!</div>
+      <div class="trap-progress-track">
+        <div id="trap-progress-fill" class="trap-progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="trap-counter" class="trap-counter">0 / 7</div>
+    </div>
+
+    <!-- Minimap -->
+    <div id="minimap-wrap" class="hidden">
+      <canvas id="minimap-canvas" width="180" height="135"></canvas>
+    </div>
+
+    <!-- Touch Controls (Phones & Tablets) -->
+    <div id="touch-controls" class="hidden">
+      <!-- Mode A: Virtual Joystick -->
+      <div id="touch-joystick-zone" class="touch-joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div class="joystick-arrows">
+            <span class="ja-up">▲</span>
+            <span class="ja-left">◀</span>
+            <span class="ja-right">▶</span>
+          </div>
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- Mode B: Explicit Left / Forward / Right Pad -->
+      <div id="touch-dpad-zone" class="touch-dpad-zone hidden">
+        <button id="btn-touch-left" class="touch-dir-btn" aria-label="Turn Left">◀</button>
+        <button id="btn-touch-up" class="touch-dir-btn touch-up-btn" aria-label="Move Forward">▲</button>
+        <button id="btn-touch-right" class="touch-dir-btn" aria-label="Turn Right">▶</button>
+      </div>
+
+      <!-- Right Action Button: Tail Lash / Mash Escape -->
+      <div class="touch-action-zone">
+        <button id="btn-touch-lash" class="touch-lash-btn" aria-label="Tail Lash or Break Free">
+          <span id="touch-lash-label" class="touch-lash-label">LASH</span>
+          <span id="touch-lash-sub" class="touch-lash-sub">READY</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Toast / Level Banner -->
+    <div id="toast-banner" class="hidden">
+      <h2 id="toast-title">Level 1</h2>
+      <p id="toast-sub">Find the portal!</p>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="start-screen" class="overlay">
+      <div class="modal-card start-card">
+        <div class="title-art-wrap">
+          <img src="/static/assets/sprites/title_art.jpg" alt="Snake Quest 2.5D" class="title-art" />
+          <div class="title-art-vignette"></div>
+          <div class="title-badge">2.5D ACTION ADVENTURE</div>
+        </div>
+        <div class="start-body">
+          <h1>Snake Quest 2.5D</h1>
+          <p class="tagline">
+            Slither across rivers and meadows, outmaneuver hunters, lash your tail to trip pursuers,
+            and rescue your sister from the Boss's iron cage!
+          </p>
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>↑</kbd> / <kbd>Stick</kbd><span>Slither Forward</span></div>
+            <div class="ctrl-item"><kbd>←</kbd> <kbd>→</kbd> / <kbd>Stick</kbd><span>Turn Smoothly</span></div>
+            <div class="ctrl-item"><kbd>Space</kbd> / <kbd>LASH</kbd><span>Tail Lash Attack (3s Cooldown)</span></div>
+            <div class="ctrl-item"><kbd>×7 / ×10</kbd><span>Tap Rapidly to Break Free</span></div>
+          </div>
+          <div class="start-actions">
+            <button id="btn-start" class="primary-btn">Start Adventure</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Modal -->
+    <div id="help-modal" class="overlay hidden">
+      <div class="modal-card small-card">
+        <h2>Controls & Rules</h2>
+        <ul class="help-list">
+          <li><strong>↑ Up Arrow (or Touch Stick / ▲):</strong> Move forward in the direction you face.</li>
+          <li><strong>← / → Arrows (or Touch Stick / ◀ ▶):</strong> Turn smoothly left and right.</li>
+          <li><strong>Spacebar (or LASH button):</strong> Lash your tail in front of you (3s cooldown). Trips hunters for 5s (Boss for 3s).</li>
+          <li><strong>Cross Rivers Only on Bridges:</strong> Both you and hunters must go around boulders, buildings, and unbridged rivers.</li>
+          <li><strong>Caught or Netted:</strong> Your health drains while held! Wait for any remaining attack cooldown, then tap <strong>Space / LASH</strong> 7 times (hunters/boss) or 10 times (boss net) to escape!</li>
+          <li><strong>Boss Level (Level 6):</strong> Dodge the Boss's nets, trip him if needed, and tail-lash the iron cage until its strength bar hits 0!</li>
+        </ul>
+        <button id="btn-close-help" class="primary-btn">Resume Game</button>
+      </div>
+    </div>
+
+    <!-- Victory Ending Card -->
+    <div id="victory-screen" class="overlay hidden">
+      <div class="modal-card victory-card">
+        <div class="victory-art-wrap">
+          <img src="/static/assets/sprites/title_art.jpg" alt="Victory" class="victory-art" />
+        </div>
+        <h2>Sister Rescued!</h2>
+        <p>You shattered the iron cage and escaped the Boss together into the meadow!</p>
+        <div id="victory-stats" class="victory-stats"></div>
+        <button id="btn-play-again" class="primary-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/audio.js?v=5"></script>
+  <script src="/static/js/levels.js?v=5"></script>
+  <script src="/static/js/renderer.js?v=5"></script>
+  <script src="/static/js/engine.js?v=5"></script>
+</body>
+</html>
