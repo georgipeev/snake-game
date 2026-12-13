@@ -21,13 +21,13 @@ class GameRenderer {
 
     this.decorCache = new Map();
 
-    this.loadPattern("/static/assets/sprites/grass_bg.jpg", 384, (pat) => (this.grassPattern = pat));
-    this.loadPattern("/static/assets/sprites/water_bg.jpg", 320, (pat) => (this.waterPattern = pat));
-    this.loadPattern("/static/assets/sprites/stone_path_bg.jpg", 256, (pat) => (this.pathPattern = pat));
-    this.loadPattern("/static/assets/sprites/wood_bridge_bg.jpg", 220, (pat) => (this.woodPattern = pat));
-    this.loadPattern("/static/assets/sprites/rock_bg.jpg", 256, (pat) => (this.rockPattern = pat));
-    this.loadPattern("/static/assets/sprites/roof_tile_bg.jpg", 180, (pat) => (this.roofPattern = pat));
-    this.loadPattern("/static/assets/sprites/wall_stone_bg.jpg", 220, (pat) => (this.wallPattern = pat));
+    this.loadPattern("static/assets/sprites/grass_bg.jpg", 384, (pat) => (this.grassPattern = pat));
+    this.loadPattern("static/assets/sprites/water_bg.jpg", 320, (pat) => (this.waterPattern = pat));
+    this.loadPattern("static/assets/sprites/stone_path_bg.jpg", 256, (pat) => (this.pathPattern = pat));
+    this.loadPattern("static/assets/sprites/wood_bridge_bg.jpg", 220, (pat) => (this.woodPattern = pat));
+    this.loadPattern("static/assets/sprites/rock_bg.jpg", 256, (pat) => (this.rockPattern = pat));
+    this.loadPattern("static/assets/sprites/roof_tile_bg.jpg", 180, (pat) => (this.roofPattern = pat));
+    this.loadPattern("static/assets/sprites/wall_stone_bg.jpg", 220, (pat) => (this.wallPattern = pat));
   }
 
   loadPattern(src, size, assignFn) {

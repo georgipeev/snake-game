@@ -23,14 +23,14 @@ class SoundManager {
       "gameover",
     ];
     for (const name of sfxNames) {
-      const audio = new Audio(`/static/assets/audio/sfx_${name}.wav`);
+      const audio = new Audio(`static/assets/audio/sfx_${name}.wav`);
       audio.preload = "auto";
       this.sfx[name] = audio;
     }
 
     const bgmNames = ["adventure", "boss", "victory"];
     for (const name of bgmNames) {
-      const audio = new Audio(`/static/assets/audio/bgm_${name}.wav`);
+      const audio = new Audio(`static/assets/audio/bgm_${name}.wav`);
       audio.loop = true;
       audio.preload = "auto";
       audio.volume = name === "victory" ? 0.38 : 0.30;
