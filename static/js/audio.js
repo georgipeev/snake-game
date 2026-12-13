@@ -4,7 +4,8 @@
  */
 class SoundManager {
   constructor() {
-    this.muted = false;
+    this.musicMuted = false;
+    this.sfxMuted = false;
     this.unlocked = false;
     this.sfx = {};
     this.bgm = {};
@@ -41,7 +42,7 @@ class SoundManager {
   unlock() {
     if (this.unlocked) return;
     this.unlocked = true;
-    if (this.currentBgmName && !this.muted) {
+    if (this.currentBgmName && !this.musicMuted) {
       const track = this.bgm[this.currentBgmName];
       if (track && track.paused) {
         track.play().catch(() => {});
@@ -50,7 +51,7 @@ class SoundManager {
   }
 
   playSfx(name, volume = 0.65) {
-    if (this.muted) return;
+    if (this.sfxMuted) return;
     const base = this.sfx[name];
     if (!base) return;
     const clone = base.cloneNode();
@@ -60,7 +61,7 @@ class SoundManager {
 
   playBgm(name) {
     if (this.currentBgmName === name) {
-      if (!this.muted && this.unlocked) {
+      if (!this.musicMuted && this.unlocked) {
         const cur = this.bgm[name];
         if (cur && cur.paused) cur.play().catch(() => {});
       }
@@ -68,7 +69,7 @@ class SoundManager {
     }
     this.stopBgm();
     this.currentBgmName = name;
-    if (this.muted || !this.unlocked) return;
+    if (this.musicMuted || !this.unlocked) return;
     const track = this.bgm[name];
     if (track) {
       track.currentTime = 0;
@@ -83,17 +84,31 @@ class SoundManager {
     }
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
-    if (this.muted) {
-      for (const track of Object.values(this.bgm)) {
-        track.pause();
-      }
-    } else if (this.currentBgmName && this.unlocked) {
-      const track = this.bgm[this.currentBgmName];
-      if (track) track.play().catch(() => {});
+  pauseBgm() {
+    for (const track of Object.values(this.bgm)) {
+      if (!track.paused) track.pause();
     }
-    return this.muted;
+  }
+
+  resumeBgm() {
+    if (this.musicMuted || !this.unlocked || !this.currentBgmName) return;
+    const track = this.bgm[this.currentBgmName];
+    if (track && track.paused) track.play().catch(() => {});
+  }
+
+  toggleMusic() {
+    this.musicMuted = !this.musicMuted;
+    if (this.musicMuted) {
+      this.pauseBgm();
+    } else {
+      this.resumeBgm();
+    }
+    return this.musicMuted;
+  }
+
+  toggleSfx() {
+    this.sfxMuted = !this.sfxMuted;
+    return this.sfxMuted;
   }
 }
 

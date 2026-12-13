@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Snake Quest 2.5D — Rescue Your Sister</title>
-  <link rel="stylesheet" href="static/styles.css?v=6" />
+  <link rel="stylesheet" href="static/styles.css?v=8" />
 </head>
 <body>
   <div id="game-shell">
@@ -44,7 +44,9 @@
       <div class="hud-right">
         <button id="btn-touch-toggle" class="icon-btn" title="Toggle Touch Controls">🕹️ Touch</button>
         <button id="btn-steer-mode" class="icon-btn hidden" title="Switch Stick / Buttons">🎛️ Stick</button>
-        <button id="btn-mute" class="icon-btn" title="Toggle Sound & Music">🔊 Audio On</button>
+        <button id="btn-music" class="icon-btn" title="Toggle Music [M]">🎵 Music</button>
+        <button id="btn-sfx" class="icon-btn" title="Toggle Sound Effects [S]">🔊 SFX</button>
+        <button id="btn-pause" class="icon-btn" title="Pause Game [Esc]">⏸ Pause</button>
         <button id="btn-help" class="icon-btn" title="Controls">❓ Controls</button>
       </div>
     </div>
@@ -122,6 +124,7 @@
           </div>
           <div class="start-actions">
             <button id="btn-start" class="primary-btn">Start Adventure</button>
+            <button id="btn-highscores-open" class="secondary-btn">🏆 High Scores</button>
           </div>
         </div>
       </div>
@@ -137,9 +140,34 @@
           <li><strong>Spacebar (or LASH button):</strong> Lash your tail in front of you (3s cooldown). Trips hunters for 5s (Boss for 3s).</li>
           <li><strong>Cross Rivers Only on Bridges:</strong> Both you and hunters must go around boulders, buildings, and unbridged rivers.</li>
           <li><strong>Caught or Netted:</strong> Your health drains while held! Wait for any remaining attack cooldown, then tap <strong>Space / LASH</strong> 7 times (hunters/boss) or 10 times (boss net) to escape!</li>
+          <li><strong>Shortcuts:</strong> <strong>M</strong> toggles music, <strong>S</strong> toggles sound effects, and <strong>Esc</strong> pauses/resumes the game.</li>
           <li><strong>Boss Level (Level 6):</strong> Dodge the Boss's nets, trip him if needed, and tail-lash the iron cage until its strength bar hits 0!</li>
         </ul>
         <button id="btn-close-help" class="primary-btn">Resume Game</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="overlay hidden">
+      <div class="modal-card small-card pause-card">
+        <h2>Game Paused</h2>
+        <p class="pause-sub">Shortcuts: <kbd>Esc</kbd> Pause/Resume &bull; <kbd>M</kbd> Music &bull; <kbd>S</kbd> SFX</p>
+        <div class="pause-actions">
+          <button id="btn-resume" class="primary-btn">Resume Game</button>
+          <button id="btn-restart-level" class="secondary-btn">Restart Level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- High Scores Modal (Start Screen) -->
+    <div id="highscores-modal" class="overlay hidden">
+      <div class="modal-card small-card hs-card">
+        <h2>🏆 Global High Scores</h2>
+        <p class="hs-subtitle">Fastest rescues across all 6 levels (fewer restarts breaks ties).</p>
+        <div id="highscores-modal-body" class="hs-table-wrap"></div>
+        <div class="modal-actions">
+          <button id="btn-close-highscores" class="primary-btn">Close</button>
+        </div>
       </div>
     </div>
 
@@ -152,14 +180,26 @@
         <h2>Sister Rescued!</h2>
         <p>You shattered the iron cage and escaped the Boss together into the meadow!</p>
         <div id="victory-stats" class="victory-stats"></div>
+
+        <form id="highscore-entry-form" class="hs-entry-form hidden">
+          <label for="highscore-name-input" class="hs-entry-label">🏆 New High Score! Enter your name:</label>
+          <div class="hs-entry-row">
+            <input id="highscore-name-input" type="text" maxlength="24" placeholder="Your name" autocomplete="nickname" required />
+            <button id="btn-save-highscore" type="submit" class="primary-btn hs-save-btn">Save</button>
+          </div>
+        </form>
+        <div id="highscore-status" class="hs-status hidden"></div>
+
+        <div id="victory-highscores-wrap" class="hs-table-wrap"></div>
+
         <button id="btn-play-again" class="primary-btn">Play Again</button>
       </div>
     </div>
   </div>
 
-  <script src="static/js/audio.js?v=6"></script>
-  <script src="static/js/levels.js?v=6"></script>
-  <script src="static/js/renderer.js?v=6"></script>
-  <script src="static/js/engine.js?v=6"></script>
+  <script src="static/js/audio.js?v=8"></script>
+  <script src="static/js/levels.js?v=8"></script>
+  <script src="static/js/renderer.js?v=8"></script>
+  <script src="static/js/engine.js?v=8"></script>
 </body>
 </html>

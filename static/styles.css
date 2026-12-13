@@ -395,6 +395,147 @@ kbd {
 .start-actions {
   display: flex;
   justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2f5e6;
+  border: 1px solid rgba(134, 239, 172, 0.4);
+  border-radius: 12px;
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
+}
+
+.secondary-btn:hover {
+  background: rgba(134, 239, 172, 0.16);
+  transform: translateY(-2px);
+}
+
+.icon-btn.muted {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+.pause-card, .hs-card {
+  text-align: center;
+}
+
+.pause-sub, .hs-subtitle {
+  color: #cbd5e1;
+  font-size: 14px;
+  margin: 10px 0 18px;
+}
+
+.pause-actions, .modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.victory-card {
+  text-align: center;
+  max-height: 92dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.hs-entry-form {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.hs-entry-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #bbf7d0;
+  margin-bottom: 8px;
+}
+
+.hs-entry-row {
+  display: flex;
+  gap: 8px;
+}
+
+#highscore-name-input {
+  flex: 1;
+  background: rgba(8, 18, 12, 0.85);
+  border: 1px solid rgba(134, 239, 172, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #ffffff;
+  font-size: 14px;
+  font-family: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#highscore-name-input:focus {
+  outline: 2px solid #4ade80;
+}
+
+.hs-save-btn {
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.hs-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 12px;
+}
+
+.hs-table-wrap {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.hs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.hs-table th, .hs-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.hs-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #86efac;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.hs-table tr.hs-highlight {
+  background: rgba(34, 197, 94, 0.22);
+  font-weight: 700;
+  color: #dcfce7;
+}
+
+.hs-empty {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
 }
 
 .primary-btn {
@@ -425,15 +566,11 @@ kbd {
   color: #dbe7df;
 }
 
-.victory-card {
-  text-align: center;
-}
-
 .victory-art-wrap {
-  height: 185px;
+  height: 140px;
   border-radius: 14px;
   overflow: hidden;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .victory-art {

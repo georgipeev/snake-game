@@ -32,8 +32,23 @@ class SnakeGameEngine {
 
     this.startScreen = document.getElementById("start-screen");
     this.helpModal = document.getElementById("help-modal");
+    this.pauseModal = document.getElementById("pause-modal");
+    this.highscoresModal = document.getElementById("highscores-modal");
+    this.highscoresModalBody = document.getElementById("highscores-modal-body");
     this.victoryScreen = document.getElementById("victory-screen");
     this.victoryStats = document.getElementById("victory-stats");
+    this.hsForm = document.getElementById("highscore-entry-form");
+    this.hsNameInput = document.getElementById("highscore-name-input");
+    this.hsStatus = document.getElementById("highscore-status");
+    this.victoryHighscoresWrap = document.getElementById("victory-highscores-wrap");
+
+    this.btnMusic = document.getElementById("btn-music");
+    this.btnSfx = document.getElementById("btn-sfx");
+    this.btnPause = document.getElementById("btn-pause");
+
+    this.finalTimeSeconds = 0;
+    this.finalRestarts = 0;
+    this.scoreSubmitted = false;
 
     // Input state
     this.keys = {};
@@ -136,14 +151,41 @@ class SnakeGameEngine {
     window.addEventListener("resize", () => this.resize());
 
     window.addEventListener("keydown", (e) => {
+      const target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+        return;
+      }
+
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
       }
       this.keys[e.code] = true;
       window.soundManager.unlock();
 
-      if (e.code === "Space" && !e.repeat && this.phase === "playing" && !this.paused) {
-        this.handleSpacePress();
+      if (!e.repeat) {
+        if (e.code === "KeyM") {
+          this.toggleMusic();
+          return;
+        }
+        if (e.code === "KeyS") {
+          this.toggleSfx();
+          return;
+        }
+        if (e.code === "Escape") {
+          if (!this.highscoresModal.classList.contains("hidden")) {
+            this.highscoresModal.classList.add("hidden");
+          } else if (!this.helpModal.classList.contains("hidden")) {
+            this.paused = false;
+            this.helpModal.classList.add("hidden");
+            window.soundManager.resumeBgm();
+          } else if (this.phase === "playing") {
+            this.togglePause();
+          }
+          return;
+        }
+        if (e.code === "Space" && this.phase === "playing" && !this.paused) {
+          this.handleSpacePress();
+        }
       }
     });
 
@@ -225,21 +267,88 @@ class SnakeGameEngine {
 
     this.bindTouchControls();
 
-    document.getElementById("btn-mute").addEventListener("click", (e) => {
+    this.btnMusic.addEventListener("click", () => {
       window.soundManager.unlock();
-      const muted = window.soundManager.toggleMute();
-      e.currentTarget.textContent = muted ? "🔇 Muted" : "🔊 Audio On";
+      this.toggleMusic();
+    });
+
+    this.btnSfx.addEventListener("click", () => {
+      window.soundManager.unlock();
+      this.toggleSfx();
+    });
+
+    this.btnPause.addEventListener("click", () => {
+      if (this.phase === "playing") {
+        this.togglePause();
+      }
+    });
+
+    document.getElementById("btn-resume").addEventListener("click", () => {
+      this.togglePause(false);
+    });
+
+    document.getElementById("btn-restart-level").addEventListener("click", () => {
+      this.togglePause(false);
+      this.loadLevel(this.levelIndex);
+      this.phase = "playing";
+      this.state.phase = "playing";
+    });
+
+    document.getElementById("btn-highscores-open").addEventListener("click", async () => {
+      this.highscoresModal.classList.remove("hidden");
+      this.highscoresModalBody.innerHTML = `<div class="hs-empty">Loading high scores...</div>`;
+      const data = await this.fetchHighScores();
+      this.renderHighScoresTable(this.highscoresModalBody, data.scores);
+    });
+
+    document.getElementById("btn-close-highscores").addEventListener("click", () => {
+      this.highscoresModal.classList.add("hidden");
+    });
+
+    this.hsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (this.scoreSubmitted) return;
+      this.scoreSubmitted = true;
+      const saveBtn = document.getElementById("btn-save-highscore");
+      saveBtn.disabled = true;
+      try {
+        const res = await fetch("api/highscores", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: this.hsNameInput.value.trim() || "Anonymous",
+            time_seconds: this.finalTimeSeconds,
+            restarts: this.finalRestarts,
+          }),
+        });
+        const data = await res.json();
+        this.hsForm.classList.add("hidden");
+        this.hsStatus.classList.remove("hidden");
+        if (data.saved) {
+          this.hsStatus.textContent = `🏆 Score saved! Ranked #${data.rank} on the global board.`;
+        } else {
+          this.hsStatus.textContent = "Another player beat that cutoff — try again!";
+        }
+        this.renderHighScoresTable(this.victoryHighscoresWrap, data.scores || [], data.rank || null);
+      } catch (_) {
+        this.scoreSubmitted = false;
+        saveBtn.disabled = false;
+        this.hsStatus.classList.remove("hidden");
+        this.hsStatus.textContent = "Could not save score to server.";
+      }
     });
 
     document.getElementById("btn-help").addEventListener("click", () => {
       this.paused = true;
       this.resetTouchInputs();
+      window.soundManager.pauseBgm();
       this.helpModal.classList.remove("hidden");
     });
 
     document.getElementById("btn-close-help").addEventListener("click", () => {
       this.paused = false;
       this.helpModal.classList.add("hidden");
+      window.soundManager.resumeBgm();
     });
 
     document.getElementById("btn-play-again").addEventListener("click", () => {
@@ -789,6 +898,8 @@ class SnakeGameEngine {
     this.phase = "ending";
     this.state.phase = "ending";
     this.endingTimer = 0;
+    this.state.snake.lashTimer = 0;
+    this.state.snake.attackCooldown = 0;
     this.touchControlsEl.classList.add("hidden");
     this.resetTouchInputs();
 
@@ -1138,6 +1249,10 @@ class SnakeGameEngine {
       if (ft.life <= 0) this.state.floatingTexts.splice(i, 1);
     }
 
+    if (this.state.snake && this.state.snake.lashTimer > 0) {
+      this.state.snake.lashTimer = Math.max(0, this.state.snake.lashTimer - dt);
+    }
+
     if (this.phase === "playing") {
       this.runTime += dt;
       this.updatePlaying(dt);
@@ -1151,7 +1266,6 @@ class SnakeGameEngine {
     const lvl = this.state.level;
 
     if (snake.attackCooldown > 0) snake.attackCooldown = Math.max(0, snake.attackCooldown - dt);
-    if (snake.lashTimer > 0) snake.lashTimer = Math.max(0, snake.lashTimer - dt);
     if (snake.graceTimer > 0) snake.graceTimer = Math.max(0, snake.graceTimer - dt);
 
     if (this.state.trapped) {
@@ -1276,11 +1390,132 @@ class SnakeGameEngine {
     this.updateCamera(dt, (snake.x + sister.x) / 2, (snake.y + sister.y) / 2);
 
     if (this.endingTimer >= 4.8) {
-      this.phase = "victory";
-      this.state.phase = "victory";
-      const secs = Math.round(this.runTime);
-      this.victoryStats.innerHTML = `Completed all 6 levels in <strong>${secs}s</strong> &bull; Level Restarts: <strong>${this.restartsCount}</strong>`;
-      this.victoryScreen.classList.remove("hidden");
+      this.enterVictoryScreen();
+    }
+  }
+
+  toggleMusic() {
+    const muted = window.soundManager.toggleMusic();
+    this.btnMusic.textContent = muted ? "🔇 Music" : "🎵 Music";
+    this.btnMusic.classList.toggle("muted", muted);
+    if (this.phase === "playing" && this.state.snake) {
+      this.spawnFloatingText(this.state.snake.x, this.state.snake.y - 36, muted ? "Music Off" : "Music On", "#a7f3d0");
+    }
+  }
+
+  toggleSfx() {
+    const muted = window.soundManager.toggleSfx();
+    this.btnSfx.textContent = muted ? "🔇 SFX" : "🔊 SFX";
+    this.btnSfx.classList.toggle("muted", muted);
+    if (this.phase === "playing" && this.state.snake) {
+      this.spawnFloatingText(this.state.snake.x, this.state.snake.y - 36, muted ? "SFX Off" : "SFX On", "#fde68a");
+    }
+  }
+
+  togglePause(forceState = null) {
+    const nextPaused = forceState !== null ? forceState : !this.paused;
+    this.paused = nextPaused;
+    if (nextPaused) {
+      this.resetTouchInputs();
+      this.keys = {};
+      window.soundManager.pauseBgm();
+      this.pauseModal.classList.remove("hidden");
+      this.btnPause.textContent = "▶ Resume";
+    } else {
+      this.pauseModal.classList.add("hidden");
+      window.soundManager.resumeBgm();
+      this.btnPause.textContent = "⏸ Pause";
+    }
+  }
+
+  formatTime(sec) {
+    if (sec < 60) return `${sec.toFixed(1)}s`;
+    const mins = Math.floor(sec / 60);
+    const rem = (sec % 60).toFixed(1).padStart(4, "0");
+    return `${mins}m ${rem}s`;
+  }
+
+  escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async fetchHighScores() {
+    try {
+      const res = await fetch("api/highscores", { cache: "no-store" });
+      if (!res.ok) return { max_entries: 10, scores: [] };
+      return await res.json();
+    } catch (_) {
+      return { max_entries: 10, scores: [] };
+    }
+  }
+
+  doesScoreQualify(timeSeconds, restarts, data) {
+    const scores = data.scores || [];
+    const maxEntries = data.max_entries || 10;
+    if (scores.length < maxEntries) return true;
+    const last = scores[scores.length - 1];
+    if (timeSeconds < last.time_seconds) return true;
+    if (timeSeconds === last.time_seconds && restarts < last.restarts) return true;
+    return false;
+  }
+
+  renderHighScoresTable(container, scores, highlightRank = null) {
+    if (!scores || scores.length === 0) {
+      container.innerHTML = `<div class="hs-empty">No high scores recorded yet — be the first!</div>`;
+      return;
+    }
+    const rows = scores
+      .map((s, idx) => {
+        const rank = idx + 1;
+        const cls = highlightRank === rank ? ' class="hs-highlight"' : "";
+        return `<tr${cls}>
+          <td>#${rank}</td>
+          <td>${this.escapeHtml(s.name)}</td>
+          <td>${this.formatTime(Number(s.time_seconds))}</td>
+          <td>${Number(s.restarts)}</td>
+        </tr>`;
+      })
+      .join("");
+    container.innerHTML = `
+      <table class="hs-table">
+        <thead>
+          <tr><th>Rank</th><th>Player</th><th>Time</th><th>Restarts</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  async enterVictoryScreen() {
+    this.phase = "victory";
+    this.state.phase = "victory";
+    this.finalTimeSeconds = Number(this.runTime.toFixed(1));
+    this.finalRestarts = this.restartsCount;
+    this.scoreSubmitted = false;
+
+    const saveBtn = document.getElementById("btn-save-highscore");
+    saveBtn.disabled = false;
+    this.hsNameInput.value = "";
+    this.hsForm.classList.add("hidden");
+    this.hsStatus.classList.add("hidden");
+
+    this.victoryStats.innerHTML =
+      `Completed all 6 levels in <strong>${this.formatTime(this.finalTimeSeconds)}</strong> &bull; Level Restarts: <strong>${this.finalRestarts}</strong>`;
+    this.victoryHighscoresWrap.innerHTML = `<div class="hs-empty">Loading global high scores...</div>`;
+    this.victoryScreen.classList.remove("hidden");
+
+    const data = await this.fetchHighScores();
+    this.renderHighScoresTable(this.victoryHighscoresWrap, data.scores);
+
+    if (this.doesScoreQualify(this.finalTimeSeconds, this.finalRestarts, data)) {
+      this.hsForm.classList.remove("hidden");
+      setTimeout(() => this.hsNameInput.focus(), 60);
+    } else {
+      this.hsStatus.classList.remove("hidden");
+      this.hsStatus.textContent = `Top ${data.max_entries || 10} is currently faster — try again!`;
     }
   }
 
