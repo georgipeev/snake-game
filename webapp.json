@@ -4,6 +4,7 @@
   "description": "Slither across rivers and bridges, trip pursuing hunters with your tail lash, and rescue your sister from the Boss's iron cage.",
   "author": "Bobby",
   "icon": "🐍",
+  "banner": "static/assets/sprites/title_art.jpg",
   "accent": "#22c55e",
   "entry": "server.py",
   "app_attr": "app"
