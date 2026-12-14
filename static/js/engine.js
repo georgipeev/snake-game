@@ -1293,18 +1293,10 @@ class SnakeGameEngine {
       if (turnLeft) snake.angle -= snake.turnSpeed * dt;
       if (turnRight) snake.angle += snake.turnSpeed * dt;
 
-      // Smooth steering toward Virtual Joystick angle
+      // Direct 360-degree steering with Virtual Joystick (snake moves in the exact stick direction)
       let stickForward = false;
       if (this.touchStick.active) {
-        let diff = this.touchStick.angle - snake.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        const maxTurn = snake.turnSpeed * dt;
-        if (Math.abs(diff) <= maxTurn) {
-          snake.angle = this.touchStick.angle;
-        } else {
-          snake.angle += Math.sign(diff) * maxTurn;
-        }
+        snake.angle = this.touchStick.angle;
         stickForward = true;
       }
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Snake Quest 2.5D — Rescue Your Sister</title>
-  <link rel="stylesheet" href="static/styles.css?v=8" />
+  <link rel="stylesheet" href="static/styles.css?v=9" />
 </head>
 <body>
   <div id="game-shell">
@@ -73,6 +73,7 @@
         <div id="joystick-base" class="joystick-base">
           <div class="joystick-arrows">
             <span class="ja-up">▲</span>
+            <span class="ja-down">▼</span>
             <span class="ja-left">◀</span>
             <span class="ja-right">▶</span>
           </div>
@@ -117,8 +118,8 @@
             and rescue your sister from the Boss's iron cage!
           </p>
           <div class="controls-grid">
-            <div class="ctrl-item"><kbd>↑</kbd> / <kbd>Stick</kbd><span>Slither Forward</span></div>
-            <div class="ctrl-item"><kbd>←</kbd> <kbd>→</kbd> / <kbd>Stick</kbd><span>Turn Smoothly</span></div>
+            <div class="ctrl-item"><kbd>↑</kbd> <kbd>←</kbd> <kbd>→</kbd><span>Move & Turn (Keyboard)</span></div>
+            <div class="ctrl-item"><kbd>Stick</kbd><span>Drag Any Direction (Touch)</span></div>
             <div class="ctrl-item"><kbd>Space</kbd> / <kbd>LASH</kbd><span>Tail Lash Attack (3s Cooldown)</span></div>
             <div class="ctrl-item"><kbd>×7 / ×10</kbd><span>Tap Rapidly to Break Free</span></div>
           </div>
@@ -135,8 +136,8 @@
       <div class="modal-card small-card">
         <h2>Controls & Rules</h2>
         <ul class="help-list">
-          <li><strong>↑ Up Arrow (or Touch Stick / ▲):</strong> Move forward in the direction you face.</li>
-          <li><strong>← / → Arrows (or Touch Stick / ◀ ▶):</strong> Turn smoothly left and right.</li>
+          <li><strong>Keyboard (↑ / ← / →):</strong> Move forward and turn smoothly left/right.</li>
+          <li><strong>Touchscreen Stick:</strong> Push or drag away from the center in any direction—the snake moves directly in that direction.</li>
           <li><strong>Spacebar (or LASH button):</strong> Lash your tail in front of you (3s cooldown). Trips hunters for 5s (Boss for 3s).</li>
           <li><strong>Cross Rivers Only on Bridges:</strong> Both you and hunters must go around boulders, buildings, and unbridged rivers.</li>
           <li><strong>Caught or Netted:</strong> Your health drains while held! Wait for any remaining attack cooldown, then tap <strong>Space / LASH</strong> 7 times (hunters/boss) or 10 times (boss net) to escape!</li>
@@ -197,9 +198,9 @@
     </div>
   </div>
 
-  <script src="static/js/audio.js?v=8"></script>
-  <script src="static/js/levels.js?v=8"></script>
-  <script src="static/js/renderer.js?v=8"></script>
-  <script src="static/js/engine.js?v=8"></script>
+  <script src="static/js/audio.js?v=9"></script>
+  <script src="static/js/levels.js?v=9"></script>
+  <script src="static/js/renderer.js?v=9"></script>
+  <script src="static/js/engine.js?v=9"></script>
 </body>
 </html>

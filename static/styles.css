@@ -647,6 +647,7 @@ kbd {
   pointer-events: none;
 }
 .ja-up { top: 8px; left: 50%; transform: translateX(-50%); }
+.ja-down { bottom: 8px; left: 50%; transform: translateX(-50%); }
 .ja-left { left: 10px; top: 50%; transform: translateY(-50%); }
 .ja-right { right: 10px; top: 50%; transform: translateY(-50%); }
 
