@@ -1,5 +1,5 @@
 /**
- * Audio manager for Snake Quest 2.5D.
+ * Audio manager for Snake Quest.
  * Loads procedural WAV sound effects & looping BGM tracks.
  */
 class SoundManager {

@@ -1,4 +1,4 @@
-"""FastAPI web server for Snake Quest 2.5D."""
+"""FastAPI web server for Snake Quest."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,7 +15,7 @@ HIGHSCORES_FILE = BASE_DIR / "highscores.txt"
 MAX_HIGH_SCORES = 10
 _SCORES_LOCK = threading.Lock()
 
-app = FastAPI(title="Snake Quest 2.5D")
+app = FastAPI(title="Snake Quest")
 
 
 class HighScoreSubmission(BaseModel):
@@ -67,7 +67,7 @@ def _read_highscores_unlocked() -> list[dict]:
 
 def _write_highscores_unlocked(entries: list[dict]) -> None:
     lines = [
-        "# Snake Quest 2.5D - Global High Scores",
+        "# Snake Quest - Global High Scores",
         "# Format: time_seconds | restarts | name | recorded_at",
     ]
     for e in entries[:MAX_HIGH_SCORES]:
@@ -102,7 +102,7 @@ async def index():
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "game": "Snake Quest 2.5D"}
+    return {"status": "ok", "game": "Snake Quest"}
 
 
 @app.get("/api/highscores")

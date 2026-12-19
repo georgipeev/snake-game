@@ -1,5 +1,5 @@
 /**
- * Core game engine for Snake Quest 2.5D.
+ * Core game engine for Snake Quest.
  * Implements smooth turning, river+bridge & obstacle physics,
  * human pursuit AI, tail-lash attack (3s cooldown), grab/net spacebar escape,
  * infinite level restarts, boss battle, and automated sister rescue ending.

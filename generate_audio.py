@@ -1,4 +1,4 @@
-"""Procedural WAV audio generator for Snake Quest 2.5D.
+"""Procedural WAV audio generator for Snake Quest.
 
 Generates loopable background music tracks and crisp game sound effects
 using only the Python standard library (wave, math, struct, random).

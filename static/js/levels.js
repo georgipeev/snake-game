@@ -1,5 +1,5 @@
 /**
- * Level definitions for Snake Quest 2.5D (Levels 1-5 + Level 6 Boss).
+ * Level definitions for Snake Quest (Levels 1-5 + Level 6 Boss).
  * All worlds are larger than the viewport and scroll with the player snake.
  */
 window.GAME_LEVELS = [
